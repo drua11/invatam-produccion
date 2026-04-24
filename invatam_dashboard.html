@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Invatam – Dashboard Producción</title>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;600;700;800&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --orange: #F47920;
+      --orange-dark: #d4650f;
+      --orange-light: #ffa04d;
+      --black: #111111;
+      --dark: #1a1a1a;
+      --surface: #222222;
+      --border: #333333;
+      --text: #f0f0f0;
+      --text-muted: #999999;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      height: 100%;
+      overflow: hidden;
+      background: var(--black);
+      font-family: 'Barlow', sans-serif;
+      color: var(--text);
+    }
+
+    /* ── HEADER ── */
+    header {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 100;
+      height: 56px;
+      background: var(--black);
+      border-bottom: 2px solid var(--orange);
+      display: flex;
+      align-items: center;
+      padding: 0 16px;
+      gap: 12px;
+    }
+
+    .logo-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex: 1;
+    }
+
+    .logo-box {
+      background: var(--orange);
+      padding: 4px 10px;
+      border-radius: 4px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .logo-box span.logo-main {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-weight: 800;
+      font-size: 20px;
+      color: #fff;
+      letter-spacing: -0.5px;
+    }
+
+    .logo-sub {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 10px;
+      font-weight: 600;
+      color: #fff;
+      background: var(--black);
+      padding: 1px 5px;
+      border-radius: 2px;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+      display: block;
+      margin-top: 1px;
+    }
+
+    .header-label {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      margin-left: auto;
+    }
+
+    .live-dot {
+      width: 8px;
+      height: 8px;
+      background: var(--orange);
+      border-radius: 50%;
+      animation: pulse 2s ease-in-out infinite;
+      flex-shrink: 0;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.4; transform: scale(0.7); }
+    }
+
+    /* ── IFRAME CONTAINER ── */
+    .dashboard-wrap {
+      position: fixed;
+      top: 56px;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: var(--dark);
+      overflow: hidden;
+    }
+
+    iframe {
+      width: 100%;
+      height: 100%;
+      border: none;
+      display: block;
+      background: var(--dark);
+    }
+
+    /* ── LOADING OVERLAY ── */
+    .loader {
+      position: absolute;
+      inset: 0;
+      background: var(--dark);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 20px;
+      z-index: 10;
+      transition: opacity 0.5s ease, visibility 0.5s ease;
+    }
+
+    .loader.hidden {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .loader-logo {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-weight: 800;
+      font-size: 36px;
+      color: var(--orange);
+      letter-spacing: -1px;
+    }
+
+    .loader-bar-track {
+      width: 160px;
+      height: 3px;
+      background: var(--border);
+      border-radius: 2px;
+      overflow: hidden;
+    }
+
+    .loader-bar {
+      height: 100%;
+      background: var(--orange);
+      border-radius: 2px;
+      animation: load 2.5s ease-in-out forwards;
+    }
+
+    @keyframes load {
+      0% { width: 0%; }
+      60% { width: 75%; }
+      100% { width: 100%; }
+    }
+
+    .loader-text {
+      font-size: 12px;
+      color: var(--text-muted);
+      letter-spacing: 1px;
+      text-transform: uppercase;
+    }
+
+    /* ── SLIDE-IN ANIMATION ── */
+    header {
+      animation: slideDown 0.4s ease both;
+    }
+    @keyframes slideDown {
+      from { transform: translateY(-100%); opacity: 0; }
+      to   { transform: translateY(0);    opacity: 1; }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="logo-wrap">
+      <div class="logo-box">
+        <div>
+          <span class="logo-main">Invatam</span>
+          <span class="logo-sub">Experiencia en cuero</span>
+        </div>
+      </div>
+    </div>
+    <span class="header-label">Producción</span>
+    <div class="live-dot"></div>
+  </header>
+
+  <div class="dashboard-wrap">
+
+    <div class="loader" id="loader">
+      <div class="loader-logo">Invatam</div>
+      <div class="loader-bar-track">
+        <div class="loader-bar"></div>
+      </div>
+      <div class="loader-text">Cargando dashboard…</div>
+    </div>
+
+    <iframe
+      id="ds-frame"
+      src="https://datastudio.google.com/embed/reporting/8595b443-1b79-4351-9d53-4d4f99da816d/page/p_dds71e402d"
+      allowfullscreen
+      sandbox="allow-storage-access-by-user-activation allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox"
+      loading="lazy"
+    ></iframe>
+
+  </div>
+
+  <script>
+    const iframe = document.getElementById('ds-frame');
+    const loader = document.getElementById('loader');
+
+    // Hide loader once iframe loads, with a small grace period
+    iframe.addEventListener('load', () => {
+      setTimeout(() => loader.classList.add('hidden'), 600);
+    });
+
+    // Fallback: hide loader after 8 seconds regardless
+    setTimeout(() => loader.classList.add('hidden'), 8000);
+  </script>
+
+</body>
+</html>
