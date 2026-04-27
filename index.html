@@ -8,11 +8,8 @@
   <style>
     :root {
       --orange: #F47920;
-      --orange-dark: #d4650f;
-      --orange-light: #ffa04d;
       --black: #111111;
       --dark: #1a1a1a;
-      --surface: #222222;
       --border: #333333;
       --text: #f0f0f0;
       --text-muted: #999999;
@@ -47,13 +44,12 @@
       align-items: center;
       padding: 0 16px;
       gap: 12px;
+      animation: slideDown 0.4s ease both;
     }
 
-    .logo-wrap {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      flex: 1;
+    @keyframes slideDown {
+      from { transform: translateY(-100%); opacity: 0; }
+      to   { transform: translateY(0);    opacity: 1; }
     }
 
     .logo-box {
@@ -61,30 +57,36 @@
       padding: 4px 10px;
       border-radius: 4px;
       display: flex;
-      align-items: center;
+      flex-direction: column;
+      align-items: flex-start;
       justify-content: center;
     }
 
-    .logo-box span.logo-main {
+    .logo-main {
       font-family: 'Barlow Condensed', sans-serif;
       font-weight: 800;
       font-size: 20px;
       color: #fff;
       letter-spacing: -0.5px;
+      line-height: 1;
     }
 
     .logo-sub {
       font-family: 'Barlow Condensed', sans-serif;
-      font-size: 10px;
+      font-size: 9px;
       font-weight: 600;
       color: #fff;
-      background: var(--black);
-      padding: 1px 5px;
-      border-radius: 2px;
       letter-spacing: 0.5px;
       text-transform: uppercase;
-      display: block;
-      margin-top: 1px;
+      line-height: 1;
+      margin-top: 2px;
+    }
+
+    .header-right {
+      margin-left: auto;
+      display: flex;
+      align-items: center;
+      gap: 10px;
     }
 
     .header-label {
@@ -94,8 +96,22 @@
       color: var(--text-muted);
       text-transform: uppercase;
       letter-spacing: 1px;
-      margin-left: auto;
     }
+
+    .device-badge {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      padding: 2px 8px;
+      border-radius: 3px;
+      background: var(--border);
+      color: var(--text-muted);
+    }
+
+    .device-badge.mobile  { background: #2a1800; color: var(--orange); }
+    .device-badge.desktop { background: #0d2a1a; color: #3ecf8e; }
 
     .live-dot {
       width: 8px;
@@ -108,7 +124,7 @@
 
     @keyframes pulse {
       0%, 100% { opacity: 1; transform: scale(1); }
-      50% { opacity: 0.4; transform: scale(0.7); }
+      50%       { opacity: 0.4; transform: scale(0.7); }
     }
 
     /* ── IFRAME CONTAINER ── */
@@ -130,7 +146,7 @@
       background: var(--dark);
     }
 
-    /* ── LOADING OVERLAY ── */
+    /* ── LOADER ── */
     .loader {
       position: absolute;
       inset: 0;
@@ -174,8 +190,8 @@
     }
 
     @keyframes load {
-      0% { width: 0%; }
-      60% { width: 75%; }
+      0%   { width: 0%; }
+      60%  { width: 75%; }
       100% { width: 100%; }
     }
 
@@ -185,34 +201,23 @@
       letter-spacing: 1px;
       text-transform: uppercase;
     }
-
-    /* ── SLIDE-IN ANIMATION ── */
-    header {
-      animation: slideDown 0.4s ease both;
-    }
-    @keyframes slideDown {
-      from { transform: translateY(-100%); opacity: 0; }
-      to   { transform: translateY(0);    opacity: 1; }
-    }
   </style>
 </head>
 <body>
 
   <header>
-    <div class="logo-wrap">
-      <div class="logo-box">
-        <div>
-          <span class="logo-main">Invatam</span>
-          <span class="logo-sub">Experiencia en cuero</span>
-        </div>
-      </div>
+    <div class="logo-box">
+      <span class="logo-main">Invatam</span>
+      <span class="logo-sub">Experiencia en cuero</span>
     </div>
-    <span class="header-label">Producción</span>
-    <div class="live-dot"></div>
+    <div class="header-right">
+      <span class="header-label">Producción</span>
+      <span class="device-badge" id="deviceBadge">—</span>
+      <div class="live-dot"></div>
+    </div>
   </header>
 
   <div class="dashboard-wrap">
-
     <div class="loader" id="loader">
       <div class="loader-logo">Invatam</div>
       <div class="loader-bar-track">
@@ -221,26 +226,37 @@
       <div class="loader-text">Cargando dashboard…</div>
     </div>
 
-    <iframe
-      id="ds-frame"
-      src="https://datastudio.google.com/embed/reporting/8595b443-1b79-4351-9d53-4d4f99da816d/page/p_dds71e402d"
-      allowfullscreen
+    <iframe id="ds-frame" allowfullscreen
       sandbox="allow-storage-access-by-user-activation allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox"
-      loading="lazy"
-    ></iframe>
-
+      loading="lazy">
+    </iframe>
   </div>
 
   <script>
+    const MOBILE_SRC  = "https://datastudio.google.com/embed/reporting/8595b443-1b79-4351-9d53-4d4f99da816d/page/p_dds71e402d";
+    const DESKTOP_SRC = "https://datastudio.google.com/embed/reporting/0c5bf487-b7eb-40fe-9ca3-2ad38229b21c/page/p_dds71e402d";
+
+    const isMobile = /Android|iPhone|iPad|iPod|Opera Mini|IEMobile|WPDesktop/i.test(navigator.userAgent)
+                     || window.innerWidth < 768;
+
     const iframe = document.getElementById('ds-frame');
     const loader = document.getElementById('loader');
+    const badge  = document.getElementById('deviceBadge');
 
-    // Hide loader once iframe loads, with a small grace period
+    if (isMobile) {
+      iframe.src = MOBILE_SRC;
+      badge.textContent = '📱 Móvil';
+      badge.classList.add('mobile');
+    } else {
+      iframe.src = DESKTOP_SRC;
+      badge.textContent = '🖥️ Escritorio';
+      badge.classList.add('desktop');
+    }
+
     iframe.addEventListener('load', () => {
       setTimeout(() => loader.classList.add('hidden'), 600);
     });
 
-    // Fallback: hide loader after 8 seconds regardless
     setTimeout(() => loader.classList.add('hidden'), 8000);
   </script>
 
