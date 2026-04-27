@@ -13,6 +13,7 @@
       --border: #333333;
       --text: #f0f0f0;
       --text-muted: #999999;
+      --header-h: 56px;
     }
 
     * {
@@ -37,7 +38,7 @@
       left: 0;
       right: 0;
       z-index: 100;
-      height: 56px;
+      height: var(--header-h);
       background: var(--black);
       border-bottom: 2px solid var(--orange);
       display: flex;
@@ -127,23 +128,41 @@
       50%       { opacity: 0.4; transform: scale(0.7); }
     }
 
-    /* ── IFRAME CONTAINER ── */
+    /* ── DASHBOARD WRAP ── */
     .dashboard-wrap {
       position: fixed;
-      top: 56px;
+      top: var(--header-h);
       left: 0;
       right: 0;
       bottom: 0;
       background: var(--dark);
+      display: flex;
+      align-items: center;
+      justify-content: center;
       overflow: hidden;
     }
 
-    iframe {
+    /* MÓVIL: ocupa todo el espacio disponible */
+    .iframe-mobile {
       width: 100%;
       height: 100%;
       border: none;
       display: block;
-      background: var(--dark);
+    }
+
+    /* PC: mantiene proporción 16:9 exacta, sin scroll */
+    .iframe-desktop-wrap {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .iframe-desktop-wrap iframe {
+      border: none;
+      display: block;
+      /* El tamaño se calcula por JS para mantener 16:9 */
     }
 
     /* ── LOADER ── */
@@ -217,7 +236,7 @@
     </div>
   </header>
 
-  <div class="dashboard-wrap">
+  <div class="dashboard-wrap" id="dashWrap">
     <div class="loader" id="loader">
       <div class="loader-logo">Invatam</div>
       <div class="loader-bar-track">
@@ -225,32 +244,70 @@
       </div>
       <div class="loader-text">Cargando dashboard…</div>
     </div>
-
-    <iframe id="ds-frame" allowfullscreen
-      sandbox="allow-storage-access-by-user-activation allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox"
-      loading="lazy">
-    </iframe>
+    <!-- El iframe se inyecta por JS -->
   </div>
 
   <script>
     const MOBILE_SRC  = "https://datastudio.google.com/embed/reporting/8595b443-1b79-4351-9d53-4d4f99da816d/page/p_dds71e402d";
     const DESKTOP_SRC = "https://datastudio.google.com/embed/reporting/0c5bf487-b7eb-40fe-9ca3-2ad38229b21c/page/p_dds71e402d";
 
+    // Dimensiones exactas del lienzo PC en Looker Studio
+    const CANVAS_W = 1366;
+    const CANVAS_H = 768;
+    const RATIO    = CANVAS_W / CANVAS_H; // 16:9
+
+    const HEADER_H = 56;
+
     const isMobile = /Android|iPhone|iPad|iPod|Opera Mini|IEMobile|WPDesktop/i.test(navigator.userAgent)
                      || window.innerWidth < 768;
 
-    const iframe = document.getElementById('ds-frame');
+    const wrap  = document.getElementById('dashWrap');
     const loader = document.getElementById('loader');
     const badge  = document.getElementById('deviceBadge');
 
+    const iframe = document.createElement('iframe');
+    iframe.setAttribute('allowfullscreen', '');
+    iframe.setAttribute('sandbox', 'allow-storage-access-by-user-activation allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox');
+    iframe.setAttribute('loading', 'lazy');
+
     if (isMobile) {
+      // ── MÓVIL: pantalla completa ──
       iframe.src = MOBILE_SRC;
+      iframe.style.cssText = 'width:100%;height:100%;border:none;display:block;';
       badge.textContent = '📱 Móvil';
       badge.classList.add('mobile');
+      wrap.appendChild(iframe);
+
     } else {
+      // ── PC: ajuste 16:9 sin scroll ──
       iframe.src = DESKTOP_SRC;
       badge.textContent = '🖥️ Escritorio';
       badge.classList.add('desktop');
+      wrap.appendChild(iframe);
+
+      function fitDesktop() {
+        const availW = window.innerWidth;
+        const availH = window.innerHeight - HEADER_H;
+
+        let w, h;
+        if (availW / availH > RATIO) {
+          // Pantalla más ancha que 16:9 → limitar por alto
+          h = availH;
+          w = h * RATIO;
+        } else {
+          // Pantalla más alta que 16:9 → limitar por ancho
+          w = availW;
+          h = w / RATIO;
+        }
+
+        iframe.style.width  = Math.floor(w) + 'px';
+        iframe.style.height = Math.floor(h) + 'px';
+        iframe.style.border = 'none';
+        iframe.style.display = 'block';
+      }
+
+      fitDesktop();
+      window.addEventListener('resize', fitDesktop);
     }
 
     iframe.addEventListener('load', () => {
