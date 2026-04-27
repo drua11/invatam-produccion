@@ -113,6 +113,60 @@
     .device-badge.mobile  { background: #2a1800; color: var(--orange); }
     .device-badge.desktop { background: #0d2a1a; color: #3ecf8e; }
 
+    /* ── BOTÓN ABRIR EN LOOKER ── */
+    .btn-looker {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: transparent;
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      padding: 4px 10px;
+      cursor: pointer;
+      text-decoration: none;
+      transition: border-color 0.2s, background 0.2s;
+    }
+
+    .btn-looker:hover {
+      border-color: var(--orange);
+      background: #2a1800;
+    }
+
+    .btn-looker svg {
+      width: 14px;
+      height: 14px;
+      fill: var(--text-muted);
+      transition: fill 0.2s;
+      flex-shrink: 0;
+    }
+
+    .btn-looker:hover svg {
+      fill: var(--orange);
+    }
+
+    .btn-looker span {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 12px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      color: var(--text-muted);
+      transition: color 0.2s;
+      white-space: nowrap;
+    }
+
+    .btn-looker:hover span {
+      color: var(--orange);
+    }
+
+    /* En móvil ocultamos el texto del botón para ahorrar espacio */
+    @media (max-width: 767px) {
+      .btn-looker span { display: none; }
+      .btn-looker { padding: 6px 8px; }
+      .btn-looker svg { width: 16px; height: 16px; }
+      .header-label { display: none; }
+    }
+
     .live-dot {
       width: 8px;
       height: 8px;
@@ -213,6 +267,16 @@
     <div class="header-right">
       <span class="header-label">Producción</span>
       <span class="device-badge" id="deviceBadge">—</span>
+
+      <!-- Botón abrir en Looker Studio -->
+      <a class="btn-looker" id="btnLooker" href="#" target="_blank" rel="noopener" title="Abrir en Looker Studio">
+        <!-- Ícono de enlace externo -->
+        <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+          <path d="M14 3h7v7h-2V6.41l-9.29 9.3-1.42-1.42L17.59 5H14V3zM5 5h6v2H7v10h10v-4h2v6H5V5z"/>
+        </svg>
+        <span>Abrir en Looker Studio</span>
+      </a>
+
       <div class="live-dot"></div>
     </div>
   </header>
@@ -233,22 +297,29 @@
   </div>
 
   <script>
-    const MOBILE_SRC  = "https://datastudio.google.com/embed/reporting/8595b443-1b79-4351-9d53-4d4f99da816d/page/p_dds71e402d";
-    const DESKTOP_SRC = "https://datastudio.google.com/embed/reporting/0c5bf487-b7eb-40fe-9ca3-2ad38229b21c/page/p_dds71e402d";
+    const MOBILE_SRC   = "https://datastudio.google.com/embed/reporting/8595b443-1b79-4351-9d53-4d4f99da816d/page/p_dds71e402d";
+    const DESKTOP_SRC  = "https://datastudio.google.com/embed/reporting/0c5bf487-b7eb-40fe-9ca3-2ad38229b21c/page/p_dds71e402d";
+
+    // Links directos (sin /embed/) para abrir en Looker Studio
+    const MOBILE_DIRECT  = "https://lookerstudio.google.com/reporting/8595b443-1b79-4351-9d53-4d4f99da816d/page/p_dds71e402d";
+    const DESKTOP_DIRECT = "https://lookerstudio.google.com/reporting/0c5bf487-b7eb-40fe-9ca3-2ad38229b21c/page/p_dds71e402d";
 
     const isMobile = /Android|iPhone|iPad|iPod|Opera Mini|IEMobile|WPDesktop/i.test(navigator.userAgent)
                      || window.innerWidth < 768;
 
-    const iframe = document.getElementById('ds-frame');
-    const loader = document.getElementById('loader');
-    const badge  = document.getElementById('deviceBadge');
+    const iframe    = document.getElementById('ds-frame');
+    const loader    = document.getElementById('loader');
+    const badge     = document.getElementById('deviceBadge');
+    const btnLooker = document.getElementById('btnLooker');
 
     if (isMobile) {
-      iframe.src = MOBILE_SRC;
+      iframe.src        = MOBILE_SRC;
+      btnLooker.href    = MOBILE_DIRECT;
       badge.textContent = '📱 Móvil';
       badge.classList.add('mobile');
     } else {
-      iframe.src = DESKTOP_SRC;
+      iframe.src        = DESKTOP_SRC;
+      btnLooker.href    = DESKTOP_DIRECT;
       badge.textContent = '🖥️ Escritorio';
       badge.classList.add('desktop');
     }
